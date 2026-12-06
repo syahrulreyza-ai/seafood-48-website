@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a2a">
+  <meta name="description" content="Seafood 48 — hidangan laut hangat dan lezat di Tangerang.">
+  <title>Seafood 48 — Rasa Laut, Hangat di Hati</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#beranda" aria-label="Seafood 48, beranda">
+      <img src="foto%20profil%20seafood%2048/Seafood%2048.jpeg" alt="" class="brand-mark">
+      <span class="brand-copy"><strong>SEAFOOD <em>48</em></strong><small>RASA LAUT, HANGAT DI HATI</small></span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Buka navigasi" aria-expanded="false">☰</button>
+    <nav class="main-nav" id="mainNav">
+      <a href="#beranda">Beranda</a>
+      <a href="#menu">Menu</a>
+      <a href="#tentang">Tentang kami</a>
+      <a href="#lokasi">Lokasi</a>
+    </nav>
+    <div class="header-actions">
+      <button class="login-button" id="loginButton">Masuk</button>
+      <button class="cart-button" id="cartButton" aria-label="Buka keranjang">
+        <span class="cart-icon">♧</span><span class="cart-label">Keranjang</span><span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="beranda">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> SEAFOOD SEGAR, DIBUAT DENGAN CINTA</span>
+        <h1>Momen makan<br>jadi lebih <span>istimewa.</span></h1>
+        <p>Dari laut ke meja makanmu. Nikmati seafood favorit dengan bumbu yang kaya dan suasana yang selalu terasa seperti di rumah.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#menu">Jelajahi menu <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="#tentang">Cerita kami <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="hero-footnote"><span class="star-burst">✳</span> Semua menu <strong>diskon 5%</strong> hari ini</div>
+      </div>
+      <div class="hero-art">
+        <div class="hero-image-wrap"><img src="foto%20menu/Seafood%20Tumpah.jpeg" alt="Seafood tumpah dengan hidangan laut melimpah"></div>
+        <div class="hero-sticker"><span>FRESH</span><strong>from<br>the sea</strong><span>✳ EVERY DAY</span></div>
+        <div class="hero-caption"><span class="caption-line"></span><span>Favorit semua orang</span><strong>Seafood Tumpah</strong></div>
+      </div>
+      <div class="hero-decoration decoration-one"></div><div class="hero-decoration decoration-two"></div>
+    </section>
+
+    <section class="benefits" aria-label="Keunggulan Seafood 48">
+      <div><span class="benefit-icon">✳</span><span><strong>Selalu segar</strong><small>Bahan pilihan setiap hari</small></span></div>
+      <div><span class="benefit-icon">♡</span><span><strong>Dimasak sepenuh hati</strong><small>Bumbu khas, rasa istimewa</small></span></div>
+      <div><span class="benefit-icon">⌖</span><span><strong>Hangat dan nyaman</strong><small>Tempat makan bersama keluarga</small></span></div>
+      <div><span class="benefit-icon">↗</span><span><strong>Kumpulkan poin</strong><small>1 poin tiap belanja Rp10.000</small></span></div>
+    </section>
+
+    <section class="menu-section section-wrap" id="menu">
+      <div class="section-heading">
+        <div><span class="eyebrow">DARI DAPUR KAMI</span><h2>Menu yang bikin <span>rindu.</span></h2></div>
+        <p>Temukan hidangan favoritmu. Semua menu mendapat potongan harga 5%.</p>
+      </div>
+      <div class="menu-toolbar">
+        <div class="category-list" id="categoryList" role="group" aria-label="Filter kategori">
+          <button class="category active" data-category="Semua">Semua menu</button>
+          <button class="category" data-category="Seafood">Seafood</button>
+          <button class="category" data-category="Lauk">Lauk lainnya</button>
+          <button class="category" data-category="Minuman">Minuman</button>
+        </div>
+        <label class="search-box"><span aria-hidden="true">⌕</span><input id="menuSearch" type="search" placeholder="Cari menu..." aria-label="Cari menu"></label>
+      </div>
+      <div class="menu-grid" id="menuGrid" aria-live="polite"></div>
+      <p class="menu-note">Harga pada katalog adalah contoh dan dapat disesuaikan. Diskon 5% ditampilkan sebelum masuk keranjang.</p>
+    </section>
+
+    <section class="story-section" id="tentang">
+      <div class="story-photo"><img src="foto%20profil%20seafood%2048/Seafood%2048.jpeg" alt="Suasana dan identitas Seafood 48"><span class="photo-tag">DARI TANGERANG, DENGAN HATI</span></div>
+      <div class="story-copy">
+        <span class="eyebrow">CERITA SEAFOOD 48</span>
+        <h2>Tempat berkumpul,<br>rasa yang <span>selalu pulang.</span></h2>
+        <p>Seafood 48 hadir untuk membuat waktu makan terasa lebih dekat dan istimewa. Kami percaya hidangan yang lezat paling nikmat disantap bersama orang-orang tersayang—dengan bahan pilihan, racikan bumbu yang akrab, dan sambutan hangat di setiap kunjungan.</p>
+        <p>Mampir untuk makan malam, rayakan momen kecil, atau pesan menu favorit untuk dinikmati di rumah. Kami tunggu kedatanganmu!</p>
+        <a class="text-link story-link" href="#lokasi">Kenali tempat kami <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="visit-section section-wrap" id="lokasi">
+      <div class="section-heading">
+        <div><span class="eyebrow">KAMI TUNGGU KEDATANGANMU</span><h2>Mampir, yuk. <span>Selalu ada tempat.</span></h2></div>
+        <a class="button button-outline" id="reserveLink" href="#" target="_blank" rel="noopener">Reservasi via WhatsApp <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="visit-grid">
+        <article class="visit-card address-card">
+          <span class="visit-icon">⌖</span><span class="eyebrow">ALAMAT KAMI</span>
+          <h3>Seafood 48</h3><p>Jl. Raya Serpong Kilometer 7 No.89-2,<br>Tangerang, Indonesia</p>
+          <a class="text-link" id="mapLink" href="#" target="_blank" rel="noopener">Lihat petunjuk arah <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="visit-card hours-card">
+          <span class="visit-icon">◷</span><span class="eyebrow">JAM BUKA</span>
+          <div class="hours-list" id="hoursList"></div>
+        </article>
+        <article class="visit-card contact-card">
+          <span class="visit-icon">♡</span><span class="eyebrow">ADA YANG BISA KAMI BANTU?</span>
+          <h3>Yuk, ngobrol.</h3><p>Untuk reservasi atau pertanyaan, hubungi kami langsung. Kami dengan senang hati membantu.</p>
+          <a class="button button-whatsapp" id="contactLink" href="#" target="_blank" rel="noopener"><span>◉</span> Chat WhatsApp</a>
+          <span class="phone-number">+62 877-7444-2526</span>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="#beranda"><img src="foto%20profil%20seafood%2048/Seafood%2048.jpeg" alt="" class="brand-mark"><span class="brand-copy"><strong>SEAFOOD <em>48</em></strong><small>RASA LAUT, HANGAT DI HATI</small></span></a>
+    <span>Hidangan lezat, momen yang berarti. <span class="footer-heart">♥</span></span>
+    <span>© <span id="currentYear"></span> Seafood 48</span>
+  </footer>
+
+  <div class="overlay" id="overlay" hidden></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Keranjang belanja" aria-hidden="true">
+    <div class="drawer-header"><div><span class="eyebrow">PESANANMU</span><h2>Keranjang</h2></div><button class="icon-button" data-close aria-label="Tutup keranjang">×</button></div>
+    <div class="cart-user" id="cartUser"></div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="empty-cart" id="emptyCart"><span>♧</span><h3>Keranjangmu masih kosong</h3><p>Yuk, temukan menu favoritmu hari ini.</p><button class="button button-primary" data-shop>Jelajahi menu</button></div>
+    <div class="cart-summary" id="cartSummary">
+      <div><span>Subtotal</span><strong id="cartSubtotal">Rp0</strong></div>
+      <div class="discount-row"><span>Diskon menu 5%</span><strong id="cartDiscount">−Rp0</strong></div>
+      <div class="total-row"><span>Total pembayaran</span><strong id="cartTotal">Rp0</strong></div>
+      <p class="points-estimate" id="pointsEstimate"></p>
+      <button class="button button-primary checkout-button" id="checkoutButton">Lanjut ke pembayaran <span>→</span></button>
+      <small class="secure-note">Pilih pembayaran di kasir atau konfirmasi via WhatsApp.</small>
+    </div>
+  </aside>
+
+  <section class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
+    <button class="icon-button modal-close" data-close aria-label="Tutup">×</button>
+    <span class="modal-icon">✳</span><span class="eyebrow">SELAMAT DATANG DI SEAFOOD 48</span>
+    <h2 id="loginTitle">Masuk dengan email</h2>
+    <p>Masukkan email untuk menerima tautan masuk yang aman.</p>
+    <form id="loginForm"><label for="emailInput">Alamat email</label><input id="emailInput" name="email" type="email" placeholder="nama@email.com" autocomplete="email" required><button class="button button-primary" type="submit">Lanjutkan dengan email <span>→</span></button></form>
+    <p class="auth-status" id="authStatus" role="status" aria-live="polite"></p>
+    <small class="demo-note">Tautan masuk dikirim lewat email. Jika belum terlihat, periksa folder spam.</small>
+  </section>
+
+  <section class="modal checkout-modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle" hidden>
+    <button class="icon-button modal-close" data-close aria-label="Tutup">×</button>
+    <span class="eyebrow">SATU LANGKAH LAGI</span><h2 id="checkoutTitle">Pilih cara bayar</h2>
+    <p class="checkout-total-label">Total pesananmu <strong id="checkoutTotal">Rp0</strong></p>
+    <div class="payment-options">
+      <button class="payment-option" id="cashPayment"><span class="payment-symbol">▣</span><span><strong>Bayar di kasir</strong><small>Tunjukkan pesananmu saat tiba</small></span><span class="radio-dot"></span></button>
+      <button class="payment-option" id="whatsappPayment"><span class="payment-symbol whatsapp-symbol">◉</span><span><strong>Konfirmasi via WhatsApp</strong><small>Kirim pesanan, lanjutkan pembayaran lewat chat</small></span><span class="radio-dot"></span></button>
+    </div>
+    <p class="demo-note checkout-demo-note">WhatsApp akan membuka pesan berisi rincian pesanan. Pembayaran dikonfirmasi langsung oleh restoran.</p>
+  </section>
+
+  <section class="modal rating-modal" id="ratingModal" role="dialog" aria-modal="true" aria-labelledby="ratingTitle" hidden>
+    <button class="icon-button modal-close" data-close aria-label="Tutup">×</button>
+    <span class="eyebrow">BAGIKAN PENDAPATMU</span><h2 id="ratingTitle">Bagaimana rasanya?</h2>
+    <p id="ratingMenuName"></p>
+    <div class="rating-picker" id="ratingStars" role="group" aria-label="Pilih rating dari 1 sampai 5">
+      <button type="button" data-rating="1" aria-label="1 bintang" aria-pressed="false">★</button>
+      <button type="button" data-rating="2" aria-label="2 bintang" aria-pressed="false">★</button>
+      <button type="button" data-rating="3" aria-label="3 bintang" aria-pressed="false">★</button>
+      <button type="button" data-rating="4" aria-label="4 bintang" aria-pressed="false">★</button>
+      <button type="button" data-rating="5" aria-label="5 bintang" aria-pressed="false">★</button>
+    </div>
+    <button class="button button-primary rating-submit" id="submitRating" disabled>Kirim rating</button>
+  </section>
+
+  <section class="modal result-modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle" hidden>
+    <button class="icon-button modal-close" data-close aria-label="Tutup">×</button>
+    <span class="result-icon" id="resultIcon">✓</span><span class="eyebrow">PESANAN SEAFOOD 48</span>
+    <h2 id="resultTitle">Pesanan siap!</h2><p id="resultText"></p>
+    <div class="order-receipt" id="orderReceipt"></div>
+    <a class="button button-primary result-done" id="resultDone" href="#">Selesai</a>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
