@@ -112,6 +112,7 @@ function updateAuthSession(session) {
   points = user ? pointsByUser[user] || 0 : 0;
   saveStored(STORAGE_KEYS.authSession, session);
   byId("loginButton").textContent = user ? "Keluar" : "Masuk";
+  renderMenu();
   renderCart();
 }
 
@@ -192,7 +193,7 @@ async function initializeAuth() {
 }
 
 function discountedPrice(price) {
-  return Math.round(price * (1 - DISCOUNT_RATE));
+  return user ? Math.round(price * (1 - DISCOUNT_RATE)) : price;
 }
 
 function menuRating(id) {
@@ -217,6 +218,15 @@ async function loadMenuRatings() {
 }
 
 function renderMenu() {
+  byId("discountPromo").textContent = user
+    ? "Diskon 5% aktif otomatis untuk akunmu."
+    : "Masuk dengan email untuk diskon 5% di setiap menu.";
+  byId("menuPromo").textContent = user
+    ? "Diskon 5% sudah diterapkan otomatis pada harga menu."
+    : "Temukan hidangan favoritmu. Masuk dengan email untuk mendapatkan diskon 5%.";
+  byId("menuNote").textContent = user
+    ? "Harga katalog dapat disesuaikan. Diskon 5% otomatis berlaku."
+    : "Harga katalog dapat disesuaikan. Masuk dengan email untuk membuka diskon 5%.";
   const query = byId("menuSearch").value.trim().toLocaleLowerCase("id");
   const visible = menu.filter((item) => {
     const categoryMatches = selectedCategory === "Semua"
@@ -236,13 +246,15 @@ function renderMenu() {
     const ratingLabel = rating.count
       ? `<span>★ ${rating.average.toFixed(1)} (${rating.count})</span>`
       : '<span>Belum ada rating</span>';
+    const discountBadge = user ? '<span class="discount-badge">−5%</span>' : "";
+    const originalPrice = user ? `<del>${rupiah(item.price)}</del>` : "";
     return `<article class="menu-card">
-      <div class="menu-photo"><img src="${item.image}" alt="${item.name}" loading="lazy"><span class="discount-badge">−5%</span></div>
+      <div class="menu-photo"><img src="${item.image}" alt="${item.name}" loading="lazy">${discountBadge}</div>
       <div class="menu-details">
         <span class="menu-category">${item.category}</span>
         <h3>${item.name}</h3>
         <div class="rating-line">★ ${ratingLabel}<button class="rate-button" data-rate="${item.id}" aria-label="Beri rating untuk ${item.name}">Beri rating</button></div>
-        <div class="menu-bottom"><div class="price-block"><strong>${rupiah(discountedPrice(item.price))}</strong><del>${rupiah(item.price)}</del></div><button class="add-button" data-add="${item.id}" aria-label="Tambah ${item.name} ke keranjang">+</button></div>
+        <div class="menu-bottom"><div class="price-block"><strong>${rupiah(discountedPrice(item.price))}</strong>${originalPrice}</div><button class="add-button" data-add="${item.id}" aria-label="Tambah ${item.name} ke keranjang">+</button></div>
       </div>
     </article>`;
   }).join("");
@@ -250,7 +262,7 @@ function renderMenu() {
 
 function cartTotals() {
   const subtotal = menu.reduce((sum, item) => sum + item.price * (cart[item.id] || 0), 0);
-  const discount = Math.round(subtotal * DISCOUNT_RATE);
+  const discount = user ? Math.round(subtotal * DISCOUNT_RATE) : 0;
   return { subtotal, discount, total: subtotal - discount };
 }
 
@@ -270,12 +282,15 @@ function renderCart() {
       <button class="remove-item" data-remove="${item.id}" aria-label="Hapus ${item.name}">Hapus</button>
     </article>`).join("");
   byId("cartSubtotal").textContent = rupiah(totals.subtotal);
-  byId("cartDiscount").textContent = `−${rupiah(totals.discount)}`;
+  byId("cartDiscountLabel").textContent = user ? "Diskon email 5%" : "Diskon 5% setelah masuk";
+  byId("cartDiscount").textContent = totals.discount ? `−${rupiah(totals.discount)}` : rupiah(0);
   byId("cartTotal").textContent = rupiah(totals.total);
-  byId("pointsEstimate").textContent = `Kamu akan mendapat +${Math.floor(totals.total / POINTS_PER_RUPIAH)} poin dari pesanan ini.`;
+  byId("pointsEstimate").textContent = user
+    ? `Kamu akan mendapat +${Math.floor(totals.total / POINTS_PER_RUPIAH)} poin dari pesanan ini.`
+    : "Pesan tanpa email, atau masuk untuk diskon 5% dan mengumpulkan poin.";
   byId("cartUser").innerHTML = user
     ? `Masuk sebagai <strong>${escapeHtml(user)}</strong> · ${points} poin`
-    : 'Masuk dengan email untuk menyimpan poin pembelian.';
+    : "Checkout bisa tanpa email. Masuk untuk diskon dan poin.";
   saveStored(STORAGE_KEYS.cart, cart);
 }
 
@@ -393,12 +408,11 @@ async function submitRating() {
 }
 
 function completeOrder(method) {
-  if (!requireLogin()) return;
   const items = menu.filter((item) => cart[item.id] > 0);
   if (!items.length) return;
 
   const totals = cartTotals();
-  const earnedPoints = Math.floor(totals.total / POINTS_PER_RUPIAH);
+  const earnedPoints = user ? Math.floor(totals.total / POINTS_PER_RUPIAH) : 0;
   const orderItems = items.map((item) => `${item.name} × ${cart[item.id]}`);
   const orderLines = orderItems.join("<br>");
   const isWhatsAppOrder = method === "WhatsApp";
@@ -409,7 +423,7 @@ function completeOrder(method) {
       `Halo Seafood 48, saya ingin konfirmasi pesanan ${orderNumber}:`,
       ...orderItems.map((item) => `- ${item}`),
       `Subtotal: ${rupiah(totals.subtotal)}`,
-      `Diskon 5%: -${rupiah(totals.discount)}`,
+      user ? `Diskon email 5%: -${rupiah(totals.discount)}` : "Diskon: tidak ada (masuk email untuk diskon 5%)",
       `Total: ${rupiah(totals.total)}`,
       "Mohon konfirmasi pesanan dan informasi pembayaran.",
     ].join("\n");
@@ -417,19 +431,23 @@ function completeOrder(method) {
     byId("resultTitle").textContent = "Lanjutkan di WhatsApp";
     byId("resultText").textContent = "Kirim rincian pesanan ke restoran dan konfirmasi pembayaran melalui chat.";
     byId("resultIcon").textContent = "↗";
-    byId("orderReceipt").innerHTML = `<strong>Pesanan ${orderNumber}</strong><br>${orderLines}<br><strong>Total: ${rupiah(totals.total)}</strong><br>Poin dicatat setelah pembayaran dikonfirmasi.`;
+    const pointMessage = user ? "Poin dicatat setelah pembayaran dikonfirmasi." : "Masuk dengan email untuk mengumpulkan poin.";
+    byId("orderReceipt").innerHTML = `<strong>Pesanan ${orderNumber}</strong><br>${orderLines}<br><strong>Total: ${rupiah(totals.total)}</strong><br>${pointMessage}`;
     byId("resultDone").textContent = "Kirim pesanan ke WhatsApp";
     byId("resultDone").href = orderWhatsAppUrl;
     byId("resultDone").target = "_blank";
     byId("resultDone").rel = "noopener";
   } else {
-    points += earnedPoints;
-    pointsByUser[user] = points;
-    saveStored(STORAGE_KEYS.points, pointsByUser);
+    if (user) {
+      points += earnedPoints;
+      pointsByUser[user] = points;
+      saveStored(STORAGE_KEYS.points, pointsByUser);
+    }
     byId("resultTitle").textContent = "Pesanan siap!";
     byId("resultText").textContent = "Tunjukkan ringkasan ini kepada kasir saat tiba di Seafood 48.";
     byId("resultIcon").textContent = "✓";
-    byId("orderReceipt").innerHTML = `<strong>Pembayaran di kasir</strong><br>${orderLines}<br><strong>Total: ${rupiah(totals.total)}</strong><br>+${earnedPoints} poin · Saldo ${points} poin`;
+    const pointMessage = user ? `+${earnedPoints} poin · Saldo ${points} poin` : "Masuk dengan email untuk diskon 5% dan poin.";
+    byId("orderReceipt").innerHTML = `<strong>Pembayaran di kasir</strong><br>${orderLines}<br><strong>Total: ${rupiah(totals.total)}</strong><br>${pointMessage}`;
     byId("resultDone").textContent = "Selesai";
     byId("resultDone").href = "#";
     byId("resultDone").removeAttribute("target");
@@ -508,7 +526,6 @@ function init() {
   });
   byId("checkoutButton").addEventListener("click", () => {
     if (!cartTotals().total) return;
-    if (!requireLogin()) return;
     byId("checkoutTotal").textContent = rupiah(cartTotals().total);
     openModal("checkoutModal");
   });

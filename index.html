@@ -44,7 +44,7 @@
           <a class="button button-primary" href="#menu">Jelajahi menu <span aria-hidden="true">→</span></a>
           <a class="text-link" href="#tentang">Cerita kami <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="hero-footnote"><span class="star-burst">✳</span> Semua menu <strong>diskon 5%</strong> hari ini</div>
+        <div class="hero-footnote"><span class="star-burst">✳</span><span id="discountPromo">Masuk dengan email untuk diskon 5% di setiap menu.</span></div>
       </div>
       <div class="hero-art">
         <div class="hero-image-wrap"><img src="foto%20menu/Seafood%20Tumpah.jpeg" alt="Seafood tumpah dengan hidangan laut melimpah"></div>
@@ -58,13 +58,13 @@
       <div><span class="benefit-icon">✳</span><span><strong>Selalu segar</strong><small>Bahan pilihan setiap hari</small></span></div>
       <div><span class="benefit-icon">♡</span><span><strong>Dimasak sepenuh hati</strong><small>Bumbu khas, rasa istimewa</small></span></div>
       <div><span class="benefit-icon">⌖</span><span><strong>Hangat dan nyaman</strong><small>Tempat makan bersama keluarga</small></span></div>
-      <div><span class="benefit-icon">↗</span><span><strong>Kumpulkan poin</strong><small>1 poin tiap belanja Rp10.000</small></span></div>
+      <div><span class="benefit-icon">↗</span><span><strong>Kumpulkan poin</strong><small>Masuk untuk 1 poin tiap Rp10.000</small></span></div>
     </section>
 
     <section class="menu-section section-wrap" id="menu">
       <div class="section-heading">
         <div><span class="eyebrow">DARI DAPUR KAMI</span><h2>Menu yang bikin <span>rindu.</span></h2></div>
-        <p>Temukan hidangan favoritmu. Semua menu mendapat potongan harga 5%.</p>
+        <p id="menuPromo">Temukan hidangan favoritmu. Masuk dengan email untuk mendapatkan diskon 5%.</p>
       </div>
       <div class="menu-toolbar">
         <div class="category-list" id="categoryList" role="group" aria-label="Filter kategori">
@@ -76,7 +76,7 @@
         <label class="search-box"><span aria-hidden="true">⌕</span><input id="menuSearch" type="search" placeholder="Cari menu..." aria-label="Cari menu"></label>
       </div>
       <div class="menu-grid" id="menuGrid" aria-live="polite"></div>
-      <p class="menu-note">Harga pada katalog adalah contoh dan dapat disesuaikan. Diskon 5% ditampilkan sebelum masuk keranjang.</p>
+      <p class="menu-note" id="menuNote">Harga katalog dapat disesuaikan. Masuk dengan email untuk membuka diskon 5%.</p>
     </section>
 
     <section class="story-section" id="tentang">
@@ -129,7 +129,7 @@
     <div class="empty-cart" id="emptyCart"><span>♧</span><h3>Keranjangmu masih kosong</h3><p>Yuk, temukan menu favoritmu hari ini.</p><button class="button button-primary" data-shop>Jelajahi menu</button></div>
     <div class="cart-summary" id="cartSummary">
       <div><span>Subtotal</span><strong id="cartSubtotal">Rp0</strong></div>
-      <div class="discount-row"><span>Diskon menu 5%</span><strong id="cartDiscount">−Rp0</strong></div>
+      <div class="discount-row"><span id="cartDiscountLabel">Diskon email 5%</span><strong id="cartDiscount">Rp0</strong></div>
       <div class="total-row"><span>Total pembayaran</span><strong id="cartTotal">Rp0</strong></div>
       <p class="points-estimate" id="pointsEstimate"></p>
       <button class="button button-primary checkout-button" id="checkoutButton">Lanjut ke pembayaran <span>→</span></button>
