@@ -5,7 +5,6 @@ const STORAGE_KEYS = {
   authSession: "seafood48.authSession",
   cart: "seafood48.cart",
   points: "seafood48.points",
-  ratings: "seafood48.ratings",
 };
 const supabaseConfig = window.SEAFOOD48_CONFIG || {};
 
@@ -61,11 +60,12 @@ let cart = readStored(STORAGE_KEYS.cart, {});
 const storedPoints = readStored(STORAGE_KEYS.points, {});
 const pointsByUser = storedPoints && typeof storedPoints === "object" ? storedPoints : {};
 let points = user ? pointsByUser[user] || 0 : 0;
-let ratings = readStored(STORAGE_KEYS.ratings, {});
+let ratings = {};
 let selectedCategory = "Semua";
 let toastTimer;
 let ratingMenuId = null;
 let selectedRating = 0;
+let ratingLoadVersion = 0;
 let orderWhatsAppUrl = null;
 
 function assertSupabaseConfigured() {
@@ -83,6 +83,7 @@ async function supabaseRequest(path, options) {
   const headers = {
     apikey: supabaseConfig.supabaseAnonKey,
     "Content-Type": "application/json",
+    ...requestOptions.headers,
   };
   if (requestOptions.token) headers.Authorization = `Bearer ${requestOptions.token}`;
   const response = await fetch(`${supabaseConfig.supabaseUrl.replace(/\/$/, "")}${path}`, {
@@ -198,6 +199,21 @@ function menuRating(id) {
   const votes = ratings[id] || [];
   if (!votes.length) return { average: 0, count: 0 };
   return { average: votes.reduce((sum, value) => sum + value, 0) / votes.length, count: votes.length };
+}
+
+async function loadMenuRatings() {
+  const requestVersion = ++ratingLoadVersion;
+  const records = await supabaseRequest("/rest/v1/menu_ratings?select=menu_id,rating");
+  if (!Array.isArray(records)) throw new Error("Format data rating dari Supabase tidak valid.");
+
+  const nextRatings = {};
+  records.forEach(({ menu_id: menuId, rating }) => {
+    if (!nextRatings[menuId]) nextRatings[menuId] = [];
+    nextRatings[menuId].push(Number(rating));
+  });
+  if (requestVersion !== ratingLoadVersion) return;
+  ratings = nextRatings;
+  renderMenu();
 }
 
 function renderMenu() {
@@ -343,15 +359,37 @@ function rateMenu(id) {
   openModal("ratingModal");
 }
 
-function submitRating() {
+async function submitRating() {
   if (!ratingMenuId || !selectedRating) return;
-  ratings[ratingMenuId] = [...(ratings[ratingMenuId] || []), selectedRating];
-  saveStored(STORAGE_KEYS.ratings, ratings);
-  renderMenu();
-  closePanels();
-  ratingMenuId = null;
-  selectedRating = 0;
-  showToast("Terima kasih sudah memberikan rating!");
+  const menuId = ratingMenuId;
+  const rating = selectedRating;
+  const submitButton = byId("submitRating");
+  submitButton.disabled = true;
+  try {
+    if (!authSession || !authSession.access_token) {
+      throw new Error("Sesi login tidak tersedia. Silakan masuk kembali.");
+    }
+    await supabaseRequest("/rest/v1/menu_ratings?on_conflict=menu_id,user_id", {
+      method: "POST",
+      token: authSession.access_token,
+      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: { menu_id: menuId, rating },
+    });
+    closePanels();
+    ratingMenuId = null;
+    selectedRating = 0;
+    try {
+      await loadMenuRatings();
+      showToast("Terima kasih sudah memberikan rating!");
+    } catch (error) {
+      console.error("Rating tersimpan, tetapi daftar rating tidak dapat diperbarui.", error);
+      showToast(`Rating tersimpan, tetapi tampilan belum bisa diperbarui: ${error.message}`);
+    }
+  } catch (error) {
+    showToast(`Rating gagal disimpan: ${error.message}`);
+  } finally {
+    submitButton.disabled = !selectedRating;
+  }
 }
 
 function completeOrder(method) {
@@ -525,6 +563,10 @@ function init() {
   renderMenu();
   renderCart();
   initializeAuth();
+  loadMenuRatings().catch((error) => {
+    console.error("Tidak dapat memuat rating menu dari Supabase.", error);
+    showToast(`Rating belum dapat dimuat: ${error.message}`);
+  });
 }
 
 init();
