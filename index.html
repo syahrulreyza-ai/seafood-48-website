@@ -140,11 +140,18 @@
   <section class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
     <button class="icon-button modal-close" data-close aria-label="Tutup">×</button>
     <span class="modal-icon">✳</span><span class="eyebrow">SELAMAT DATANG DI SEAFOOD 48</span>
-    <h2 id="loginTitle">Masuk dengan email</h2>
-    <p>Masukkan email untuk menerima tautan masuk yang aman.</p>
-    <form id="loginForm"><label for="emailInput">Alamat email</label><input id="emailInput" name="email" type="email" placeholder="nama@email.com" autocomplete="email" required><button class="button button-primary" type="submit">Lanjutkan dengan email <span>→</span></button></form>
+    <h2 id="loginTitle">Masuk atau buat akun</h2>
+    <p>Gunakan email sebagai ID dan kata sandi untuk masuk.</p>
+    <form id="loginForm">
+      <label for="emailInput">Email (ID akun)</label>
+      <input id="emailInput" name="email" type="email" placeholder="nama@email.com" autocomplete="username" required>
+      <label for="passwordInput">Kata sandi</label>
+      <input id="passwordInput" name="password" type="password" placeholder="Minimal 8 karakter" autocomplete="current-password" minlength="8" required>
+      <button class="button button-primary" id="loginSubmit" type="submit">Masuk <span>→</span></button>
+      <button class="button button-outline" id="signupButton" type="button">Buat akun baru</button>
+    </form>
     <p class="auth-status" id="authStatus" role="status" aria-live="polite"></p>
-    <small class="demo-note">Tautan masuk dikirim lewat email. Jika belum terlihat, periksa folder spam.</small>
+    <small class="demo-note">Akun langsung aktif tanpa email konfirmasi. Gunakan email yang benar dan simpan kata sandi; pemulihan kata sandi via email perlu SMTP.</small>
   </section>
 
   <section class="modal checkout-modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle" hidden>

@@ -122,14 +122,44 @@ function setAuthStatus(message, isError) {
   status.classList.toggle("error", Boolean(isError));
 }
 
-async function sendMagicLink(email) {
-  assertSupabaseConfigured();
-  const redirectTo = `${location.origin}${location.pathname}`;
-  const params = new URLSearchParams({ redirect_to: redirectTo });
-  await supabaseRequest(`/auth/v1/otp?${params.toString()}`, {
-    method: "POST",
-    body: { email, create_user: true },
-  });
+async function authenticateWithPassword(isSignUp) {
+  const email = byId("emailInput").value.trim().toLowerCase();
+  const password = byId("passwordInput").value;
+  const submitButton = byId("loginSubmit");
+  const signupButton = byId("signupButton");
+  submitButton.disabled = true;
+  signupButton.disabled = true;
+  setAuthStatus(isSignUp ? "Membuat akun..." : "Memeriksa akun...", false);
+
+  try {
+    assertSupabaseConfigured();
+    const response = await supabaseRequest(
+      isSignUp ? "/auth/v1/signup" : "/auth/v1/token?grant_type=password",
+      {
+        method: "POST",
+        body: { email, password },
+      },
+    );
+    if (!response.access_token || !response.refresh_token) {
+      throw new Error(isSignUp
+        ? "Akun belum bisa langsung masuk. Pastikan konfirmasi email dimatikan di pengaturan Supabase."
+        : "Login tidak menghasilkan sesi. Periksa email dan kata sandi.");
+    }
+    updateAuthSession({
+      access_token: response.access_token,
+      refresh_token: response.refresh_token,
+      expires_at: Date.now() + (Number(response.expires_in) || 3600) * 1000,
+      user: { email: response.user && response.user.email ? response.user.email : email },
+    });
+    closePanels();
+    setAuthStatus("", false);
+    showToast(isSignUp ? "Akun berhasil dibuat. Diskon 5% aktif!" : "Berhasil masuk. Diskon 5% aktif!");
+  } catch (error) {
+    setAuthStatus(`${isSignUp ? "Pendaftaran gagal" : "Login gagal"}: ${error.message}`, true);
+  } finally {
+    submitButton.disabled = false;
+    signupButton.disabled = false;
+  }
 }
 
 async function refreshAuthSession(session) {
@@ -510,19 +540,11 @@ function init() {
   });
   byId("loginForm").addEventListener("submit", async (event) => {
     event.preventDefault();
-    const email = byId("emailInput").value.trim().toLowerCase();
-    if (!email) return;
-    const submitButton = byId("loginForm").querySelector('button[type="submit"]');
-    submitButton.disabled = true;
-    setAuthStatus("Mengirim tautan masuk...", false);
-    try {
-      await sendMagicLink(email);
-      setAuthStatus(`Tautan masuk sudah dikirim ke ${email}. Buka email tersebut untuk menyelesaikan login.`, false);
-    } catch (error) {
-      setAuthStatus(error.message, true);
-    } finally {
-      submitButton.disabled = false;
-    }
+    await authenticateWithPassword(false);
+  });
+  byId("signupButton").addEventListener("click", async () => {
+    if (!byId("loginForm").reportValidity()) return;
+    await authenticateWithPassword(true);
   });
   byId("checkoutButton").addEventListener("click", () => {
     if (!cartTotals().total) return;
