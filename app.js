@@ -5,6 +5,8 @@ const STORAGE_KEYS = {
   authSession: "seafood48.authSession",
   cart: "seafood48.cart",
   points: "seafood48.points",
+  orders: "seafood48.orders",
+  profiles: "seafood48.profiles",
 };
 const supabaseConfig = window.SEAFOOD48_CONFIG || {};
 
@@ -59,6 +61,10 @@ let user = authSession && authSession.user ? authSession.user.email : null;
 let cart = readStored(STORAGE_KEYS.cart, {});
 const storedPoints = readStored(STORAGE_KEYS.points, {});
 const pointsByUser = storedPoints && typeof storedPoints === "object" ? storedPoints : {};
+const storedOrders = readStored(STORAGE_KEYS.orders, []);
+let orders = Array.isArray(storedOrders) ? storedOrders : [];
+const storedProfiles = readStored(STORAGE_KEYS.profiles, {});
+const profilesByUser = storedProfiles && typeof storedProfiles === "object" ? storedProfiles : {};
 let points = user ? pointsByUser[user] || 0 : 0;
 let ratings = {};
 let selectedCategory = "Semua";
@@ -67,6 +73,7 @@ let ratingMenuId = null;
 let selectedRating = 0;
 let ratingLoadVersion = 0;
 let orderWhatsAppUrl = null;
+let paymentProofData = null;
 
 function assertSupabaseConfigured() {
   if (!supabaseConfig.supabaseUrl || !supabaseConfig.supabaseAnonKey) {
@@ -112,8 +119,15 @@ function updateAuthSession(session) {
   points = user ? pointsByUser[user] || 0 : 0;
   saveStored(STORAGE_KEYS.authSession, session);
   byId("loginButton").textContent = user ? "Keluar" : "Masuk";
+  byId("profileButton").hidden = !user;
+  byId("adminButton").hidden = !isAdminUser();
   renderMenu();
   renderCart();
+}
+
+function isAdminUser() {
+  const adminEmails = Array.isArray(supabaseConfig.adminEmails) ? supabaseConfig.adminEmails : [];
+  return Boolean(user && adminEmails.map((email) => email.toLowerCase()).includes(user.toLowerCase()));
 }
 
 function setAuthStatus(message, isError) {
@@ -392,6 +406,18 @@ function requireLogin() {
 
 function rateMenu(id) {
   if (!requireLogin()) return;
+  const completedPurchase = orders.some((order) =>
+    order.user === user
+    && order.status === "Selesai"
+    && Array.isArray(order.items)
+    && order.items.some((item) => item.id === id),
+  );
+  if (!completedPurchase) {
+    showToast("Rating hanya bisa diberikan setelah pesananmu selesai dan dikonfirmasi admin.");
+    openModal("profileModal");
+    renderProfile();
+    return;
+  }
   ratingMenuId = id;
   selectedRating = 0;
   const item = menu.find((entry) => entry.id === id);
@@ -437,55 +463,179 @@ async function submitRating() {
   }
 }
 
+function saveOrder(order) {
+  orders.unshift(order);
+  saveStored(STORAGE_KEYS.orders, orders);
+  renderProfile();
+  renderAdmin();
+}
+
+function renderProfile() {
+  if (!user) return;
+  const profile = profilesByUser[user] || {};
+  byId("profileName").value = profile.name || "";
+  byId("profileEmail").value = user;
+  byId("profilePoints").textContent = String(points);
+  const userOrders = orders.filter((order) => order.user === user);
+  byId("profileOrderCount").textContent = String(userOrders.length);
+  byId("orderHistory").innerHTML = userOrders.length
+    ? userOrders.map((order) => {
+        const itemLines = order.items.map((item) => `${item.name} × ${item.quantity}`).join("<br>");
+        const proof = order.proof
+          ? `<button class="history-proof" data-proof="${escapeHtml(order.id)}">Lihat bukti QRIS</button>`
+          : "";
+        const canRate = order.status === "Selesai" && order.items.length;
+        return `<article class="history-order">
+          <div class="history-order-head"><strong>${escapeHtml(order.id)}</strong><span class="status status-${order.status.replaceAll(" ", "-")}">${escapeHtml(order.status)}</span></div>
+          <p>${itemLines}</p>
+          <div class="history-order-foot"><strong>${rupiah(order.total)}</strong><span>${new Date(order.createdAt).toLocaleString("id-ID")}</span></div>
+          ${proof}
+          ${canRate ? '<button class="history-rate" data-history-rate="' + escapeHtml(order.items[0].id) + '">Beri rating menu pertama</button>' : ""}
+        </article>`;
+      }).join("")
+    : '<div class="history-empty">Belum ada riwayat pembelian.</div>';
+}
+
+function renderAdmin() {
+  if (!isAdminUser()) return;
+  const filter = byId("adminStatusFilter")?.value || "Semua";
+  const visible = filter === "Semua" ? orders : orders.filter((order) => order.status === filter);
+  const waiting = orders.filter((order) => order.status !== "Selesai").length;
+  byId("adminSummary").innerHTML = `
+    <div><strong>${orders.length}</strong><span>Total pesanan</span></div>
+    <div><strong>${waiting}</strong><span>Perlu dicek</span></div>
+    <div><strong>${orders.filter((order) => order.status === "Selesai").length}</strong><span>Selesai</span></div>`;
+  byId("adminOrders").innerHTML = visible.length
+    ? visible.map((order) => {
+        const proofButton = order.proof
+          ? `<button class="admin-proof" data-admin-proof="${escapeHtml(order.id)}">Cek bukti QRIS</button>`
+          : "";
+        const actions = order.status === "Selesai"
+          ? '<span class="completed-label">Sudah selesai</span>'
+          : `<button class="button button-outline" data-confirm-payment="${escapeHtml(order.id)}">Cek pembayaran</button>
+             <button class="button button-primary" data-complete-order="${escapeHtml(order.id)}">Selesaikan pesanan</button>`;
+        return `<article class="admin-order">
+          <div class="admin-order-head"><strong>${escapeHtml(order.id)}</strong><span class="status status-${order.status.replaceAll(" ", "-")}">${escapeHtml(order.status)}</span></div>
+          <p class="admin-customer">${escapeHtml(order.customerName || order.user)}</p>
+          <p>${order.items.map((item) => `${escapeHtml(item.name)} × ${item.quantity}`).join("<br>")}</p>
+          <div class="admin-order-foot"><strong>${rupiah(order.total)}</strong><span>${escapeHtml(order.method)}</span></div>
+          ${proofButton}<div class="admin-actions">${actions}</div>
+        </article>`;
+      }).join("")
+    : '<div class="history-empty">Tidak ada pesanan pada filter ini.</div>';
+}
+
+function openPaymentProof(orderId) {
+  const order = orders.find((entry) => entry.id === orderId);
+  if (!order || !order.proof) {
+    showToast("Bukti pembayaran tidak tersedia.");
+    return;
+  }
+  byId("resultTitle").textContent = "Bukti pembayaran QRIS";
+  byId("resultText").textContent = `Pesanan ${order.id}`;
+  byId("resultIcon").textContent = "QR";
+  byId("orderReceipt").innerHTML = `<img class="proof-large" src="${order.proof}" alt="Bukti pembayaran ${order.id}">`;
+  byId("resultDone").textContent = "Tutup";
+  byId("resultDone").href = "#";
+  byId("resultDone").removeAttribute("target");
+  byId("resultDone").removeAttribute("rel");
+  openModal("resultModal");
+}
+
+function confirmPayment(orderId) {
+  const order = orders.find((entry) => entry.id === orderId);
+  if (!order) return;
+  order.status = "Pembayaran dicek";
+  saveStored(STORAGE_KEYS.orders, orders);
+  renderAdmin();
+  renderProfile();
+  showToast(`Pembayaran ${order.id} ditandai sudah dicek.`);
+}
+
+function completeOrderByAdmin(orderId) {
+  const order = orders.find((entry) => entry.id === orderId);
+  if (!order || order.status === "Selesai") return;
+  order.status = "Selesai";
+  if (order.user !== "Tamu") {
+    const earnedPoints = Math.floor(order.total / POINTS_PER_RUPIAH);
+    pointsByUser[order.user] = (pointsByUser[order.user] || 0) + earnedPoints;
+    saveStored(STORAGE_KEYS.points, pointsByUser);
+    if (user === order.user) points = pointsByUser[order.user] || 0;
+  }
+  saveStored(STORAGE_KEYS.orders, orders);
+  renderAdmin();
+  renderProfile();
+  renderCart();
+  showToast(`Pesanan ${order.id} selesai dan pelanggan dapat memberikan rating.`);
+}
+
 function completeOrder(method) {
   const items = menu.filter((item) => cart[item.id] > 0);
   if (!items.length) return;
-
   const totals = cartTotals();
-  const earnedPoints = user ? Math.floor(totals.total / POINTS_PER_RUPIAH) : 0;
   const orderItems = items.map((item) => `${item.name} × ${cart[item.id]}`);
   const orderLines = orderItems.join("<br>");
-  const isWhatsAppOrder = method === "WhatsApp";
+  const orderNumber = `S48-${Date.now().toString(36).toUpperCase()}`;
+  const isQris = method === "QRIS";
+  const isWhatsAppOrder = method === "WhatsApp" || isQris;
+  if (isQris && !paymentProofData) {
+    showToast("Unggah bukti pembayaran QRIS terlebih dahulu.");
+    return;
+  }
+
+  const order = {
+    id: orderNumber,
+    user: user || "Tamu",
+    customerName: user ? (profilesByUser[user]?.name || "") : "",
+    items: items.map((item) => ({ id: item.id, name: item.name, quantity: cart[item.id], price: discountedPrice(item.price) })),
+    subtotal: totals.subtotal,
+    discount: totals.discount,
+    total: totals.total,
+    method,
+    proof: isQris ? paymentProofData : null,
+    status: isQris ? "Pembayaran dicek" : "Menunggu pembayaran",
+    createdAt: new Date().toISOString(),
+  };
+  saveOrder(order);
+
   orderWhatsAppUrl = null;
   if (isWhatsAppOrder) {
-    const orderNumber = `S48-${Date.now().toString(36).toUpperCase()}`;
     const message = [
       `Halo Seafood 48, saya ingin konfirmasi pesanan ${orderNumber}:`,
       ...orderItems.map((item) => `- ${item}`),
       `Subtotal: ${rupiah(totals.subtotal)}`,
       user ? `Diskon email 5%: -${rupiah(totals.discount)}` : "Diskon: tidak ada (masuk email untuk diskon 5%)",
       `Total: ${rupiah(totals.total)}`,
+      isQris ? "Metode: QRIS. Bukti pembayaran akan dilampirkan saat chat dibuka." : "Metode: konfirmasi WhatsApp.",
       "Mohon konfirmasi pesanan dan informasi pembayaran.",
     ].join("\n");
     orderWhatsAppUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     byId("resultTitle").textContent = "Lanjutkan di WhatsApp";
-    byId("resultText").textContent = "Kirim rincian pesanan ke restoran dan konfirmasi pembayaran melalui chat.";
+    byId("resultText").textContent = isQris
+      ? "Pesanan sudah tercatat. Kirim pesan ini ke WhatsApp, lalu lampirkan screenshot bukti pembayaran."
+      : "Kirim rincian pesanan ke restoran dan konfirmasi pembayaran melalui chat.";
     byId("resultIcon").textContent = "↗";
-    const pointMessage = user ? "Poin dicatat setelah pembayaran dikonfirmasi." : "Masuk dengan email untuk mengumpulkan poin.";
-    byId("orderReceipt").innerHTML = `<strong>Pesanan ${orderNumber}</strong><br>${orderLines}<br><strong>Total: ${rupiah(totals.total)}</strong><br>${pointMessage}`;
+    const pointMessage = user ? "Poin dicatat setelah pesanan selesai." : "Masuk dengan email untuk mengumpulkan poin.";
+    byId("orderReceipt").innerHTML = `<strong>Pesanan ${orderNumber}</strong><br>${orderLines}<br><strong>Total: ${rupiah(totals.total)}</strong><br>Status: ${order.status}<br>${pointMessage}`;
     byId("resultDone").textContent = "Kirim pesanan ke WhatsApp";
     byId("resultDone").href = orderWhatsAppUrl;
     byId("resultDone").target = "_blank";
     byId("resultDone").rel = "noopener";
   } else {
-    if (user) {
-      points += earnedPoints;
-      pointsByUser[user] = points;
-      saveStored(STORAGE_KEYS.points, pointsByUser);
-    }
     byId("resultTitle").textContent = "Pesanan siap!";
     byId("resultText").textContent = "Tunjukkan ringkasan ini kepada kasir saat tiba di Seafood 48.";
     byId("resultIcon").textContent = "✓";
-    const pointMessage = user ? `+${earnedPoints} poin · Saldo ${points} poin` : "Masuk dengan email untuk diskon 5% dan poin.";
-    byId("orderReceipt").innerHTML = `<strong>Pembayaran di kasir</strong><br>${orderLines}<br><strong>Total: ${rupiah(totals.total)}</strong><br>${pointMessage}`;
+    const pointMessage = user ? "Poin dicatat setelah pesanan selesai oleh admin." : "Masuk dengan email untuk diskon 5% dan poin.";
+    byId("orderReceipt").innerHTML = `<strong>Pembayaran di kasir</strong><br>${orderLines}<br><strong>Total: ${rupiah(totals.total)}</strong><br>Status: ${order.status}<br>${pointMessage}`;
     byId("resultDone").textContent = "Selesai";
     byId("resultDone").href = "#";
     byId("resultDone").removeAttribute("target");
     byId("resultDone").removeAttribute("rel");
-    cart = {};
-    saveStored(STORAGE_KEYS.cart, cart);
-    renderCart();
   }
+  cart = {};
+  saveStored(STORAGE_KEYS.cart, cart);
+  renderCart();
+  paymentProofData = null;
   openModal("resultModal");
 }
 
@@ -496,6 +646,35 @@ function init() {
   byId("reserveLink").href = waUrl;
   byId("contactLink").href = waUrl;
   byId("mapLink").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Jl. Raya Serpong Kilometer 7 No.89-2, Tangerang, Indonesia")}`;
+  if (supabaseConfig.qrisImageUrl) {
+    byId("qrisImage").src = supabaseConfig.qrisImageUrl;
+    byId("qrisImage").hidden = false;
+    byId("qrisPlaceholder").hidden = true;
+  }
+
+  byId("profileButton").addEventListener("click", () => {
+    renderProfile();
+    openModal("profileModal");
+  });
+  byId("adminButton").addEventListener("click", () => {
+    renderAdmin();
+    openModal("adminModal");
+  });
+  byId("profileForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!user) return;
+    profilesByUser[user] = { name: byId("profileName").value.trim() };
+    saveStored(STORAGE_KEYS.profiles, profilesByUser);
+    renderProfile();
+    showToast("Profil berhasil disimpan.");
+  });
+  byId("refreshHistory").addEventListener("click", renderProfile);
+  byId("orderHistory").addEventListener("click", (event) => {
+    const proofButton = event.target.closest("[data-proof]");
+    const rateButton = event.target.closest("[data-history-rate]");
+    if (proofButton) openPaymentProof(proofButton.dataset.proof);
+    if (rateButton) rateMenu(rateButton.dataset.historyRate);
+  });
 
   byId("categoryList").addEventListener("click", (event) => {
     const button = event.target.closest("[data-category]");
@@ -549,10 +728,52 @@ function init() {
   byId("checkoutButton").addEventListener("click", () => {
     if (!cartTotals().total) return;
     byId("checkoutTotal").textContent = rupiah(cartTotals().total);
+    byId("qrisPanel").hidden = true;
+    byId("paymentProof").value = "";
+    byId("proofPreview").hidden = true;
+    byId("confirmQrisPayment").disabled = true;
+    paymentProofData = null;
     openModal("checkoutModal");
   });
   byId("cashPayment").addEventListener("click", () => completeOrder("Kasir"));
+  byId("qrisPayment").addEventListener("click", () => {
+    byId("qrisPanel").hidden = false;
+    byId("qrisPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
   byId("whatsappPayment").addEventListener("click", () => completeOrder("WhatsApp"));
+  byId("paymentProof").addEventListener("change", (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      showToast("Bukti pembayaran harus berupa gambar.");
+      event.target.value = "";
+      return;
+    }
+    if (file.size > 2_000_000) {
+      showToast("Ukuran bukti maksimal 2 MB.");
+      event.target.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      paymentProofData = reader.result;
+      byId("proofPreview").src = paymentProofData;
+      byId("proofPreview").hidden = false;
+      byId("confirmQrisPayment").disabled = false;
+    };
+    reader.readAsDataURL(file);
+  });
+  byId("confirmQrisPayment").addEventListener("click", () => completeOrder("QRIS"));
+  byId("adminStatusFilter").addEventListener("change", renderAdmin);
+  byId("refreshAdmin").addEventListener("click", renderAdmin);
+  byId("adminOrders").addEventListener("click", (event) => {
+    const proofButton = event.target.closest("[data-admin-proof]");
+    const confirmButton = event.target.closest("[data-confirm-payment]");
+    const completeButton = event.target.closest("[data-complete-order]");
+    if (proofButton) openPaymentProof(proofButton.dataset.adminProof);
+    if (confirmButton) confirmPayment(confirmButton.dataset.confirmPayment);
+    if (completeButton) completeOrderByAdmin(completeButton.dataset.completeOrder);
+  });
   byId("ratingStars").addEventListener("click", (event) => {
     const button = event.target.closest("[data-rating]");
     if (!button) return;
@@ -576,7 +797,7 @@ function init() {
     saveStored(STORAGE_KEYS.cart, cart);
     renderCart();
     closePanels();
-    showToast("Pesanan dibuka di WhatsApp. Poin dicatat setelah pembayaran dikonfirmasi.");
+    showToast("Pesanan dibuka di WhatsApp. Poin dicatat setelah pesanan diselesaikan admin.");
   });
   document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", closePanels));
   byId("overlay").addEventListener("click", closePanels);
@@ -598,7 +819,11 @@ function init() {
     if (event.key === "Escape") closePanels();
   });
 
-  if (user) byId("loginButton").textContent = "Keluar";
+  if (user) {
+    byId("loginButton").textContent = "Keluar";
+    byId("profileButton").hidden = false;
+  }
+  byId("adminButton").hidden = !isAdminUser();
   renderMenu();
   renderCart();
   initializeAuth();

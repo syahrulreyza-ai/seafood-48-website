@@ -222,6 +222,68 @@ h1, h2, h3, p { margin-top: 0; }
 .toast { position: fixed; z-index: 40; right: 22px; bottom: 22px; max-width: calc(100% - 44px); padding: 13px 17px; transform: translateY(20px); opacity: 0; border-radius: 5px; background: var(--deep); color: white; box-shadow: var(--shadow); font-size: 11px; pointer-events: none; transition: .2s; }
 .toast.show { transform: translateY(0); opacity: 1; }
 
+body { font-size: 16px; }
+.main-nav a, .login-button, .cart-button { font-size: 14px; }
+.hero-copy > p { font-size: 16px; }
+.section-heading > p, .story-copy p { font-size: 14px; }
+.button, .text-link { font-size: 13px; }
+.benefits strong { font-size: 12px; }
+.benefits small { font-size: 10px; }
+.category, .search-box input, .menu-category, .rate-button { font-size: 12px; }
+.menu-details h3 { font-size: 18px; }
+.price-block strong { font-size: 15px; }
+.visit-card p, .hours-row { font-size: 12px; }
+
+.profile-button, .admin-button { height: 42px; padding: 0 12px; border: 1px solid var(--line); border-radius: 7px; background: white; font-size: 13px; font-weight: 700; cursor: pointer; }
+.admin-button { background: var(--deep); color: white; border-color: var(--deep); }
+.profile-modal, .admin-modal { width: min(760px, calc(100% - 32px)); }
+.profile-modal form { margin: 20px 0; }
+.profile-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.profile-stats div { padding: 16px; border-radius: 6px; background: var(--green-light); text-align: center; }
+.profile-stats strong, .profile-stats span { display: block; }
+.profile-stats strong { color: var(--green); font-size: 24px; }
+.profile-stats span { color: var(--muted); font-size: 11px; }
+.history-heading { display: flex; justify-content: space-between; align-items: center; margin: 20px 0 10px; }
+.history-heading h3 { margin: 0; font-family: "Playfair Display", serif; }
+.order-history, .admin-orders { display: grid; gap: 10px; max-height: 420px; overflow-y: auto; }
+.history-order, .admin-order { padding: 14px; border: 1px solid var(--line); border-radius: 6px; background: white; }
+.history-order-head, .history-order-foot, .admin-order-head, .admin-order-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.history-order p, .admin-order p { margin: 9px 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.history-order-foot span { color: var(--muted); font-size: 10px; }
+.status { display: inline-block; padding: 5px 8px; border-radius: 20px; background: #f1f2ed; color: #68776d; font-size: 9px; font-weight: 700; }
+.status-Selesai { background: #dff1df; color: #27643c; }
+.status-Pembayaran-dicek { background: #fff0cf; color: #966219; }
+.history-proof, .history-rate, .admin-proof { margin-top: 8px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 4px; background: white; color: var(--green); font-size: 10px; font-weight: 700; cursor: pointer; }
+.history-rate { margin-left: 6px; }
+.history-empty { padding: 30px 10px; color: var(--muted); text-align: center; }
+
+.qris-panel { margin-top: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 6px; background: #f9faf7; }
+.qris-code { width: 180px; min-height: 180px; margin: 0 auto 12px; padding: 10px; border: 6px solid white; border-radius: 8px; background: #edf2ec; box-shadow: 0 5px 18px #1e3f3020; text-align: center; }
+.qris-image { width: 180px; height: 180px; display: block; object-fit: contain; margin: 0 auto 12px; border: 6px solid white; border-radius: 8px; box-shadow: 0 5px 18px #1e3f3020; background: white; }
+.qris-image[hidden], .proof-preview[hidden] { display: none; }
+.qris-brand { color: #d82d32; font-weight: 800; }
+.qris-pattern { height: 118px; margin: 8px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; background: linear-gradient(45deg, #173333 25%, transparent 25%) 0 0/18px 18px, linear-gradient(45deg, transparent 75%, #173333 75%) 0 0/18px 18px, white; border: 2px solid #173333; }
+.qris-pattern span { border: 8px solid #173333; }
+.qris-label { color: #173333; font-size: 9px; font-weight: 800; }
+.qris-panel p { color: var(--muted); font-size: 11px; line-height: 1.6; }
+.qris-panel label { display: block; margin: 10px 0 7px; font-size: 11px; font-weight: 700; }
+.qris-panel input { width: 100%; margin-bottom: 10px; }
+.proof-preview, .proof-large { width: 100%; max-height: 300px; display: block; object-fit: contain; margin: 8px 0; border-radius: 5px; }
+.qris-panel .button { width: 100%; }
+.admin-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0; }
+.admin-summary div { padding: 12px; border-radius: 6px; background: var(--green-light); text-align: center; }
+.admin-summary strong, .admin-summary span { display: block; }
+.admin-summary strong { color: var(--green); font-size: 20px; }
+.admin-summary span { font-size: 10px; }
+.admin-toolbar { display: flex; justify-content: space-between; align-items: end; gap: 10px; margin-bottom: 12px; }
+.admin-toolbar label { display: grid; gap: 5px; font-size: 10px; font-weight: 700; }
+.admin-toolbar select { height: 40px; min-width: 190px; padding: 0 9px; border: 1px solid var(--line); border-radius: 4px; background: white; }
+.admin-customer { color: var(--ink) !important; font-weight: 700; }
+.admin-order-foot span { color: var(--muted); font-size: 11px; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.admin-actions .button { min-height: 36px; font-size: 10px; }
+.completed-label { color: var(--green); font-size: 11px; font-weight: 700; }
+
 @media (max-width: 1160px) {
   .benefits, .section-wrap { margin-left: 5%; margin-right: 5%; }
   .hero { padding-left: 7%; padding-right: 7%; }
@@ -300,4 +362,28 @@ h1, h2, h3, p { margin-top: 0; }
   .site-footer > span:nth-child(2) { display: none; }
   .cart-drawer { padding: 21px; }
   .modal { padding: 29px 23px; }
+}
+
+@media (max-width: 760px) {
+  .header-actions { gap: 5px; }
+  .profile-button, .admin-button { width: 38px; padding: 0; overflow: hidden; color: transparent; position: relative; }
+  .profile-button::after { content: "●"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--green); font-size: 14px; }
+  .admin-button::after { content: "A"; position: absolute; inset: 0; display: grid; place-items: center; color: white; font-size: 14px; }
+  .login-button { padding: 8px 5px; font-size: 12px; }
+  .cart-label { display: none; }
+  .cart-button { padding: 0 8px; }
+  .main-nav a { font-size: 13px; }
+  .hero-copy > p { font-size: 14px; }
+  .section-heading > p, .story-copy p { font-size: 13px; }
+  .benefits strong { font-size: 10px; }
+  .menu-details h3 { font-size: 16px; }
+  .price-block strong { font-size: 13px; }
+  .visit-card p, .hours-row { font-size: 12px; }
+  .profile-modal, .admin-modal { width: calc(100% - 20px); padding: 28px 16px; }
+  .admin-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-toolbar { align-items: stretch; flex-direction: column; }
+  .admin-toolbar select { width: 100%; }
+  .admin-actions .button { flex: 1; }
+  .qris-code { width: 160px; min-height: 160px; }
+  .qris-pattern { height: 98px; }
 }
